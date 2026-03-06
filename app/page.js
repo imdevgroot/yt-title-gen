@@ -1,0 +1,429 @@
+'use client'
+import { useState } from 'react'
+
+const FORMATS = {
+  'Curiosity Gap': [
+    'The {topic} Secret Nobody Talks About',
+    'I Tried {topic} For 30 Days — Here\'s What Happened',
+    'What They Don\'t Tell You About {topic}',
+    'The Dark Side of {topic} (Nobody Warns You)',
+    'Why {topic} Is Not What You Think',
+  ],
+  'Number List': [
+    '7 {topic} Mistakes That Are Killing Your Results',
+    '5 {topic} Hacks That Actually Work in {year}',
+    '10 Things I Wish I Knew Before Starting {topic}',
+    '3 {topic} Tricks Pros Use (But Never Share)',
+    '8 Signs You\'re Doing {topic} Wrong',
+  ],
+  'How To': [
+    'How I {topic} (Step-by-Step)',
+    'How to Master {topic} in 7 Days',
+    'How {topic} Changed My Life in 90 Days',
+    'How to {topic} Without Any Experience',
+    'How to Finally Make {topic} Work For You',
+  ],
+  'Fear / Warning': [
+    'Stop Doing {topic} Until You Watch This',
+    'Why Most People Fail at {topic} (And How to Fix It)',
+    'This {topic} Mistake Is Costing You Thousands',
+    '{topic} Is Dead — Do This Instead',
+    'The Biggest Lie About {topic}',
+  ],
+  'Story / Personal': [
+    'I Made ${amount} From {topic} — Here\'s Exactly How',
+    'My Honest {topic} Review After {duration}',
+    'I Quit {topic} And Here\'s What Happened',
+    'From $0 to ${amount} Using {topic} (Real Story)',
+    'How I Built a {topic} Business From Scratch',
+  ],
+  'Shorts Hook': [
+    'This {topic} trick changes everything 🔥',
+    'Nobody talks about this {topic} secret…',
+    '{topic} in 60 seconds (everything you need to know)',
+    'POV: You finally understand {topic}',
+    'The {topic} hack that broke the internet',
+  ],
+  'Versus / Comparison': [
+    '{topic} vs {alternative} — Which Actually Works?',
+    'I Tested Every {topic} Method — Here\'s The Winner',
+    'Cheap vs Expensive {topic}: Is It Worth It?',
+    'Beginner vs Pro {topic} — The Difference Is Shocking',
+    'Free {topic} vs Paid {topic} — Honest Comparison',
+  ],
+  'Challenge / Experiment': [
+    'I Did {topic} Every Day For a Month — Results Inside',
+    '30-Day {topic} Challenge: Was It Worth It?',
+    'I Followed the #1 {topic} Advice For 14 Days',
+    'The {topic} Experiment Nobody Tried (Until Now)',
+    'Can You Really Make Money With {topic} in {year}?',
+  ],
+}
+
+const NICHES = ['AI Tools', 'Make Money Online', 'Fitness', 'Personal Finance', 'Productivity', 'Crypto', 'Real Estate', 'Social Media Growth', 'Dropshipping', 'Investing', 'Mental Health', 'Side Hustles']
+
+const FORMAT_COLORS = {
+  'Curiosity Gap':        { bg: 'rgba(168,85,247,0.12)', text: '#c084fc', border: 'rgba(168,85,247,0.3)' },
+  'Number List':          { bg: 'rgba(59,130,246,0.12)', text: '#60a5fa', border: 'rgba(59,130,246,0.3)' },
+  'How To':               { bg: 'rgba(34,197,94,0.12)',  text: '#4ade80', border: 'rgba(34,197,94,0.3)'  },
+  'Fear / Warning':       { bg: 'rgba(239,68,68,0.12)',  text: '#f87171', border: 'rgba(239,68,68,0.3)'  },
+  'Story / Personal':     { bg: 'rgba(251,191,36,0.12)', text: '#fbbf24', border: 'rgba(251,191,36,0.3)' },
+  'Shorts Hook':          { bg: 'rgba(236,72,153,0.12)', text: '#f472b6', border: 'rgba(236,72,153,0.3)' },
+  'Versus / Comparison':  { bg: 'rgba(249,115,22,0.12)', text: '#fb923c', border: 'rgba(249,115,22,0.3)' },
+  'Challenge / Experiment':{ bg: 'rgba(20,184,166,0.12)', text: '#2dd4bf', border: 'rgba(20,184,166,0.3)' },
+}
+
+const TIPS = [
+  ['Curiosity gap', 'Make them need to know the answer'],
+  ['Specific numbers', '"7 ways" beats "several ways" every time'],
+  ['Emotional trigger', 'Fear, hope, or surprise drives clicks'],
+  ['Target identity', '"For beginners" tells who it\'s for instantly'],
+  ['Power words', 'Secret, mistake, warning, finally, truth'],
+  ['Under 60 chars', 'Titles truncate in search — keep them tight'],
+]
+
+function CharBadge({ len }) {
+  const color = len > 60 ? '#f87171' : len > 50 ? '#fbbf24' : '#4ade80'
+  const bg = len > 60 ? 'rgba(239,68,68,0.12)' : len > 50 ? 'rgba(251,191,36,0.12)' : 'rgba(34,197,94,0.12)'
+  return (
+    <span style={{
+      fontSize: 11, fontFamily: 'monospace', padding: '2px 6px', borderRadius: 4,
+      color, background: bg, flexShrink: 0, marginTop: 1,
+    }}>{len}</span>
+  )
+}
+
+function FormatPill({ name, active, onClick }) {
+  const c = FORMAT_COLORS[name]
+  return (
+    <button onClick={onClick} style={{
+      padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600,
+      cursor: 'pointer', transition: 'all 0.15s',
+      background: active ? c.bg : 'var(--bg3)',
+      color: active ? c.text : 'var(--text2)',
+      border: `1px solid ${active ? c.border : 'var(--border2)'}`,
+    }}>{name}</button>
+  )
+}
+
+export default function YTTitleGen() {
+  const [topic, setTopic] = useState('')
+  const [alternative, setAlternative] = useState('')
+  const [amount, setAmount] = useState('5,000')
+  const [duration, setDuration] = useState('6 months')
+  const [year] = useState(new Date().getFullYear())
+  const [selectedFormats, setSelectedFormats] = useState(Object.keys(FORMATS))
+  const [generated, setGenerated] = useState([])
+  const [generating, setGenerating] = useState(false)
+  const [copied, setCopied] = useState(null)
+  const [favorites, setFavorites] = useState([])
+  const [showFavs, setShowFavs] = useState(false)
+
+  const fill = (t) => t
+    .replace(/{topic}/g, topic || '[YOUR TOPIC]')
+    .replace(/{alternative}/g, alternative || '[ALTERNATIVE]')
+    .replace(/{amount}/g, amount)
+    .replace(/{duration}/g, duration)
+    .replace(/{year}/g, year)
+
+  const generate = () => {
+    if (!topic.trim()) return
+    setGenerating(true)
+    setGenerated([])
+    setTimeout(() => {
+      const results = []
+      for (const fmt of selectedFormats) {
+        for (const t of FORMATS[fmt]) {
+          results.push({ format: fmt, title: fill(t) })
+        }
+      }
+      results.sort(() => Math.random() - 0.5)
+      setGenerated(results)
+      setGenerating(false)
+    }, 400)
+  }
+
+  const toggleFormat = (fmt) => {
+    setSelectedFormats(prev =>
+      prev.includes(fmt) ? prev.filter(f => f !== fmt) : [...prev, fmt]
+    )
+  }
+
+  const copyTitle = (title) => {
+    navigator.clipboard.writeText(title)
+    setCopied(title)
+    setTimeout(() => setCopied(null), 2000)
+  }
+
+  const copyAll = () => {
+    navigator.clipboard.writeText(generated.map(g => g.title).join('\n'))
+    setCopied('all')
+    setTimeout(() => setCopied(null), 2000)
+  }
+
+  const exportTxt = () => {
+    const lines = [`YouTube Titles: ${topic}`, `Generated: ${new Date().toLocaleDateString()}`, '']
+    const byFormat = {}
+    generated.forEach(g => {
+      if (!byFormat[g.format]) byFormat[g.format] = []
+      byFormat[g.format].push(g.title)
+    })
+    Object.entries(byFormat).forEach(([fmt, titles]) => {
+      lines.push(`--- ${fmt} ---`)
+      titles.forEach(t => lines.push(t))
+      lines.push('')
+    })
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `yt-titles-${topic.replace(/\s+/g, '-').toLowerCase()}.txt`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const toggleFavorite = (title) => {
+    setFavorites(prev => prev.includes(title) ? prev.filter(t => t !== title) : [...prev, title])
+  }
+
+  const showVersus = selectedFormats.includes('Versus / Comparison')
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
+
+      {/* ── Header ── */}
+      <header className="animate-slide-down" style={{
+        background: 'var(--bg2)',
+        borderBottom: '1px solid var(--border)',
+        padding: '16px 24px',
+        position: 'sticky', top: 0, zIndex: 50,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ fontSize: 30 }}>🎬</div>
+          <div>
+            <h1 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: 0, letterSpacing: -0.3 }}>YouTube Title Generator</h1>
+            <p style={{ fontSize: 12, color: 'var(--text2)', margin: 0 }}>8 proven formats · instant · free · no AI needed</p>
+          </div>
+        </div>
+        {favorites.length > 0 && (
+          <button onClick={() => setShowFavs(!showFavs)} style={{
+            background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.3)',
+            color: '#fbbf24', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+          }}>
+            ⭐ {favorites.length} saved
+          </button>
+        )}
+      </header>
+
+      <div style={{ maxWidth: 860, margin: '0 auto', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+        {/* ── Favorites ── */}
+        {showFavs && favorites.length > 0 && (
+          <div className="animate-slide-down" style={{ background: 'var(--bg2)', border: '1px solid rgba(251,191,36,0.25)', borderRadius: 14, padding: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+              <h2 style={{ fontSize: 14, fontWeight: 700, color: '#fbbf24', margin: 0 }}>⭐ Saved Titles</h2>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={() => { navigator.clipboard.writeText(favorites.join('\n')); setCopied('favs'); setTimeout(() => setCopied(null), 2000) }}
+                  style={{ ...smallBtn, color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }}>
+                  {copied === 'favs' ? '✅ Copied' : '📋 Copy all'}
+                </button>
+                <button onClick={() => setFavorites([])} style={{ ...smallBtn, color: '#f87171' }}>Clear</button>
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {favorites.map((title, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg3)', borderRadius: 8, padding: '10px 14px' }}>
+                  <span style={{ flex: 1, fontSize: 13, color: 'var(--text)' }}>{title}</span>
+                  <CharBadge len={title.length} />
+                  <button onClick={() => toggleFavorite(title)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>⭐</button>
+                  <button onClick={() => copyTitle(title)} style={{ ...smallBtn }}>
+                    {copied === title ? '✅' : '📋'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Input ── */}
+        <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <h2 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>1. Enter your topic</h2>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <input
+              value={topic}
+              onChange={e => setTopic(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && generate()}
+              placeholder="e.g. dropshipping, ChatGPT, intermittent fasting..."
+              style={{
+                flex: 1, minWidth: 200,
+                background: 'var(--bg3)', border: '1px solid var(--border2)', borderRadius: 10,
+                padding: '12px 16px', fontSize: 14, color: 'var(--text)', outline: 'none',
+                transition: 'border-color 0.15s',
+              }}
+              onFocus={e => e.target.style.borderColor = '#ef4444'}
+              onBlur={e => e.target.style.borderColor = 'var(--border2)'}
+            />
+            <button onClick={generate} disabled={!topic.trim() || generating} style={{
+              background: topic.trim() ? '#ef4444' : 'var(--bg3)',
+              color: topic.trim() ? '#fff' : 'var(--text3)',
+              border: 'none', borderRadius: 10, padding: '12px 22px',
+              fontSize: 14, fontWeight: 700, cursor: topic.trim() ? 'pointer' : 'not-allowed',
+              transition: 'all 0.15s', whiteSpace: 'nowrap',
+            }}>
+              {generating ? '⏳ Generating…' : '🚀 Generate'}
+            </button>
+          </div>
+
+          {/* Quick picks */}
+          <div>
+            <p style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>Quick picks</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {NICHES.map(n => (
+                <button key={n} onClick={() => setTopic(n)} style={{
+                  fontSize: 12, background: 'var(--bg3)', border: '1px solid var(--border2)',
+                  color: 'var(--text2)', borderRadius: 20, padding: '4px 12px',
+                  cursor: 'pointer', transition: 'all 0.15s',
+                }}
+                  onMouseEnter={e => { e.target.style.background = 'rgba(239,68,68,0.1)'; e.target.style.color = '#ef4444'; e.target.style.borderColor = 'rgba(239,68,68,0.4)' }}
+                  onMouseLeave={e => { e.target.style.background = 'var(--bg3)'; e.target.style.color = 'var(--text2)'; e.target.style.borderColor = 'var(--border2)' }}>
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Advanced */}
+          <details>
+            <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--text2)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+              ⚙️ Advanced options
+            </summary>
+            <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+              {[
+                { label: 'Revenue amount', val: amount, set: setAmount, placeholder: '5,000', width: 100 },
+                { label: 'Duration', val: duration, set: setDuration, placeholder: '6 months', width: 120 },
+                ...(showVersus ? [{ label: 'Alternative (vs.)', val: alternative, set: setAlternative, placeholder: 'e.g. Shopify', width: 130 }] : []),
+              ].map(({ label, val, set, placeholder, width }) => (
+                <div key={label}>
+                  <label style={{ display: 'block', fontSize: 11, color: 'var(--text3)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</label>
+                  <input value={val} onChange={e => set(e.target.value)} placeholder={placeholder}
+                    style={{ width, background: 'var(--bg3)', border: '1px solid var(--border2)', borderRadius: 7, padding: '6px 10px', fontSize: 13, color: 'var(--text)', outline: 'none' }} />
+                </div>
+              ))}
+            </div>
+          </details>
+        </div>
+
+        {/* ── Format filter ── */}
+        <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24 }}>
+          <h2 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 14 }}>2. Choose formats</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {Object.keys(FORMATS).map(fmt => (
+              <FormatPill key={fmt} name={fmt} active={selectedFormats.includes(fmt)} onClick={() => toggleFormat(fmt)} />
+            ))}
+          </div>
+          <button onClick={() => setSelectedFormats(Object.keys(FORMATS))}
+            style={{ marginTop: 12, fontSize: 12, color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+            Select all
+          </button>
+        </div>
+
+        {/* ── Skeleton loading ── */}
+        {generating && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="skeleton" style={{ height: 48, borderRadius: 10, animationDelay: `${i * 0.07}s` }} />
+            ))}
+          </div>
+        )}
+
+        {/* ── Legend ── */}
+        {generated.length > 0 && (
+          <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text2)', paddingLeft: 2 }}>
+            <span>🟢 Under 50 — ideal</span>
+            <span>🟡 50–60 — OK</span>
+            <span>🔴 60+ — may truncate</span>
+          </div>
+        )}
+
+        {/* ── Results ── */}
+        {generated.length > 0 && (
+          <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
+                {generated.length} Title Ideas
+                <span style={{ marginLeft: 8, fontSize: 12, color: 'var(--text3)', fontWeight: 400 }}>for &quot;{topic}&quot;</span>
+              </h2>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={exportTxt} style={smallBtn}>💾 Export .txt</button>
+                <button onClick={copyAll} style={smallBtn}>{copied === 'all' ? '✅ Copied all!' : '📋 Copy all'}</button>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} className="stagger">
+              {generated.map((g, i) => {
+                const c = FORMAT_COLORS[g.format]
+                const isFav = favorites.includes(g.title)
+                return (
+                  <div key={i} className="animate-fade-up" style={{
+                    display: 'flex', alignItems: 'flex-start', gap: 10,
+                    padding: '10px 12px', borderRadius: 10, transition: 'background 0.15s', cursor: 'default',
+                  }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                    <span style={{
+                      fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, flexShrink: 0,
+                      marginTop: 1, background: c.bg, color: c.text, border: `1px solid ${c.border}`,
+                    }}>{g.format}</span>
+                    <span style={{ flex: 1, fontSize: 13, color: 'var(--text)', lineHeight: 1.5 }}>{g.title}</span>
+                    <CharBadge len={g.title.length} />
+                    <button onClick={() => toggleFavorite(g.title)}
+                      title={isFav ? 'Remove favorite' : 'Save favorite'}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, flexShrink: 0 }}>
+                      {isFav ? '⭐' : '☆'}
+                    </button>
+                    <button onClick={() => copyTitle(g.title)}
+                      style={{ ...smallBtn, flexShrink: 0, marginTop: -1 }}>
+                      {copied === g.title ? '✅' : '📋'}
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+
+            <button onClick={generate} style={{
+              marginTop: 16, fontSize: 13, color: '#ef4444', background: 'none', border: 'none',
+              cursor: 'pointer', fontWeight: 600, padding: '6px 0',
+            }}>🔀 Regenerate (reshuffle)</button>
+          </div>
+        )}
+
+        {/* ── Tips ── */}
+        <div className="animate-fade-up" style={{
+          background: 'linear-gradient(135deg, #1a0a0a 0%, #1a1010 100%)',
+          border: '1px solid rgba(239,68,68,0.2)',
+          borderRadius: 14, padding: 24,
+        }}>
+          <h3 style={{ fontSize: 15, fontWeight: 800, color: '#ef4444', marginBottom: 16 }}>🔑 What Makes a Title Go Viral</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            {TIPS.map(([title, desc]) => (
+              <div key={title} style={{
+                background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(239,68,68,0.12)',
+                borderRadius: 10, padding: '12px 14px',
+              }}>
+                <div style={{ fontWeight: 700, fontSize: 13, color: '#f0f0f0', marginBottom: 4 }}>{title}</div>
+                <div style={{ fontSize: 12, color: '#a0a0a0', lineHeight: 1.5 }}>{desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  )
+}
+
+const smallBtn = {
+  background: 'var(--bg3)', border: '1px solid var(--border2)', color: 'var(--text2)',
+  borderRadius: 7, padding: '5px 10px', fontSize: 12, cursor: 'pointer', transition: 'all 0.15s',
+}
