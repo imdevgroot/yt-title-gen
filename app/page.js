@@ -38,7 +38,7 @@ const FORMATS = {
     'How I Built a {topic} Business From Scratch',
   ],
   'Shorts Hook': [
-    'This {topic} trick changes everything 🔥',
+    'This {topic} trick changes everything',
     'Nobody talks about this {topic} secret…',
     '{topic} in 60 seconds (everything you need to know)',
     'POV: You finally understand {topic}',
@@ -63,14 +63,14 @@ const FORMATS = {
 const NICHES = ['AI Tools', 'Make Money Online', 'Fitness', 'Personal Finance', 'Productivity', 'Crypto', 'Real Estate', 'Social Media Growth', 'Dropshipping', 'Investing', 'Mental Health', 'Side Hustles']
 
 const FORMAT_COLORS = {
-  'Curiosity Gap':        { bg: 'rgba(168,85,247,0.12)', text: '#c084fc', border: 'rgba(168,85,247,0.3)' },
-  'Number List':          { bg: 'rgba(59,130,246,0.12)', text: '#60a5fa', border: 'rgba(59,130,246,0.3)' },
-  'How To':               { bg: 'rgba(34,197,94,0.12)',  text: '#4ade80', border: 'rgba(34,197,94,0.3)'  },
-  'Fear / Warning':       { bg: 'rgba(239,68,68,0.12)',  text: '#f87171', border: 'rgba(239,68,68,0.3)'  },
-  'Story / Personal':     { bg: 'rgba(251,191,36,0.12)', text: '#fbbf24', border: 'rgba(251,191,36,0.3)' },
-  'Shorts Hook':          { bg: 'rgba(236,72,153,0.12)', text: '#f472b6', border: 'rgba(236,72,153,0.3)' },
-  'Versus / Comparison':  { bg: 'rgba(249,115,22,0.12)', text: '#fb923c', border: 'rgba(249,115,22,0.3)' },
-  'Challenge / Experiment':{ bg: 'rgba(20,184,166,0.12)', text: '#2dd4bf', border: 'rgba(20,184,166,0.3)' },
+  'Curiosity Gap':          { bg: 'rgba(168,85,247,0.12)', text: '#c084fc', border: 'rgba(168,85,247,0.3)' },
+  'Number List':            { bg: 'rgba(59,130,246,0.12)',  text: '#60a5fa', border: 'rgba(59,130,246,0.3)'  },
+  'How To':                 { bg: 'rgba(34,197,94,0.12)',   text: '#4ade80', border: 'rgba(34,197,94,0.3)'   },
+  'Fear / Warning':         { bg: 'rgba(239,68,68,0.12)',   text: '#f87171', border: 'rgba(239,68,68,0.3)'   },
+  'Story / Personal':       { bg: 'rgba(251,191,36,0.12)',  text: '#fbbf24', border: 'rgba(251,191,36,0.3)'  },
+  'Shorts Hook':            { bg: 'rgba(236,72,153,0.12)',  text: '#f472b6', border: 'rgba(236,72,153,0.3)'  },
+  'Versus / Comparison':    { bg: 'rgba(249,115,22,0.12)',  text: '#fb923c', border: 'rgba(249,115,22,0.3)'  },
+  'Challenge / Experiment': { bg: 'rgba(20,184,166,0.12)',  text: '#2dd4bf', border: 'rgba(20,184,166,0.3)'  },
 }
 
 const TIPS = [
@@ -81,6 +81,79 @@ const TIPS = [
   ['Power words', 'Secret, mistake, warning, finally, truth'],
   ['Under 60 chars', 'Titles truncate in search — keep them tight'],
 ]
+
+// SVG Icons
+function VideoIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+    </svg>
+  )
+}
+
+function SendIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+    </svg>
+  )
+}
+
+function CopyIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  )
+}
+
+function StarIcon({ filled }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>
+  )
+}
+
+function SaveIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+    </svg>
+  )
+}
+
+function ShuffleIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+    </svg>
+  )
+}
+
+function SettingsIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  )
+}
+
+function KeyIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+    </svg>
+  )
+}
 
 function CharBadge({ len }) {
   const color = len > 60 ? '#f87171' : len > 50 ? '#fbbf24' : '#4ade80'
@@ -191,7 +264,7 @@ export default function YTTitleGen() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
 
-      {/* ── Header ── */}
+      {/* Header */}
       <header className="animate-slide-down" style={{
         background: 'var(--bg2)',
         borderBottom: '1px solid var(--border)',
@@ -200,7 +273,13 @@ export default function YTTitleGen() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ fontSize: 30 }}>🎬</div>
+          <div style={{
+            width: 40, height: 40, borderRadius: 10,
+            background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444',
+          }}>
+            <VideoIcon />
+          </div>
           <div>
             <h1 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: 0, letterSpacing: -0.3 }}>YouTube Title Generator</h1>
             <p style={{ fontSize: 12, color: 'var(--text2)', margin: 0 }}>8 proven formats · instant · free · no AI needed</p>
@@ -210,23 +289,27 @@ export default function YTTitleGen() {
           <button onClick={() => setShowFavs(!showFavs)} style={{
             background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.3)',
             color: '#fbbf24', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 7,
           }}>
-            ⭐ {favorites.length} saved
+            <StarIcon filled />
+            {favorites.length} saved
           </button>
         )}
       </header>
 
       <div style={{ maxWidth: 860, margin: '0 auto', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-        {/* ── Favorites ── */}
+        {/* Favorites */}
         {showFavs && favorites.length > 0 && (
           <div className="animate-slide-down" style={{ background: 'var(--bg2)', border: '1px solid rgba(251,191,36,0.25)', borderRadius: 14, padding: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-              <h2 style={{ fontSize: 14, fontWeight: 700, color: '#fbbf24', margin: 0 }}>⭐ Saved Titles</h2>
+              <h2 style={{ fontSize: 14, fontWeight: 700, color: '#fbbf24', margin: 0, display: 'flex', alignItems: 'center', gap: 7 }}>
+                <StarIcon filled /> Saved Titles
+              </h2>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => { navigator.clipboard.writeText(favorites.join('\n')); setCopied('favs'); setTimeout(() => setCopied(null), 2000) }}
-                  style={{ ...smallBtn, color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }}>
-                  {copied === 'favs' ? '✅ Copied' : '📋 Copy all'}
+                  style={{ ...smallBtn, color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)', display: 'flex', alignItems: 'center', gap: 5 }}>
+                  {copied === 'favs' ? <><CheckIcon /> Copied</> : <><CopyIcon /> Copy all</>}
                 </button>
                 <button onClick={() => setFavorites([])} style={{ ...smallBtn, color: '#f87171' }}>Clear</button>
               </div>
@@ -236,9 +319,11 @@ export default function YTTitleGen() {
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg3)', borderRadius: 8, padding: '10px 14px' }}>
                   <span style={{ flex: 1, fontSize: 13, color: 'var(--text)' }}>{title}</span>
                   <CharBadge len={title.length} />
-                  <button onClick={() => toggleFavorite(title)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>⭐</button>
-                  <button onClick={() => copyTitle(title)} style={{ ...smallBtn }}>
-                    {copied === title ? '✅' : '📋'}
+                  <button onClick={() => toggleFavorite(title)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#fbbf24' }}>
+                    <StarIcon filled />
+                  </button>
+                  <button onClick={() => copyTitle(title)} style={{ ...smallBtn, display: 'flex', alignItems: 'center', gap: 4 }}>
+                    {copied === title ? <CheckIcon /> : <CopyIcon />}
                   </button>
                 </div>
               ))}
@@ -246,7 +331,7 @@ export default function YTTitleGen() {
           </div>
         )}
 
-        {/* ── Input ── */}
+        {/* Input */}
         <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <h2 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>1. Enter your topic</h2>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -270,8 +355,9 @@ export default function YTTitleGen() {
               border: 'none', borderRadius: 10, padding: '12px 22px',
               fontSize: 14, fontWeight: 700, cursor: topic.trim() ? 'pointer' : 'not-allowed',
               transition: 'all 0.15s', whiteSpace: 'nowrap',
+              display: 'flex', alignItems: 'center', gap: 8,
             }}>
-              {generating ? '⏳ Generating…' : '🚀 Generate'}
+              {generating ? 'Generating…' : <><SendIcon /> Generate</>}
             </button>
           </div>
 
@@ -282,8 +368,8 @@ export default function YTTitleGen() {
               {NICHES.map(n => (
                 <button key={n} onClick={() => setTopic(n)} style={{
                   fontSize: 12, background: 'var(--bg3)', border: '1px solid var(--border2)',
-                  color: 'var(--text2)', borderRadius: 20, padding: '4px 12px',
-                  cursor: 'pointer', transition: 'all 0.15s',
+                  color: 'var(--text2)', borderRadius: 20, padding: '5px 13px',
+                  cursor: 'pointer', transition: 'all 0.15s', minHeight: 32,
                 }}
                   onMouseEnter={e => { e.target.style.background = 'rgba(239,68,68,0.1)'; e.target.style.color = '#ef4444'; e.target.style.borderColor = 'rgba(239,68,68,0.4)' }}
                   onMouseLeave={e => { e.target.style.background = 'var(--bg3)'; e.target.style.color = 'var(--text2)'; e.target.style.borderColor = 'var(--border2)' }}>
@@ -296,7 +382,7 @@ export default function YTTitleGen() {
           {/* Advanced */}
           <details>
             <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--text2)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-              ⚙️ Advanced options
+              <SettingsIcon /> Advanced options
             </summary>
             <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 16 }}>
               {[
@@ -314,21 +400,27 @@ export default function YTTitleGen() {
           </details>
         </div>
 
-        {/* ── Format filter ── */}
+        {/* Format filter */}
         <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24 }}>
           <h2 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 14 }}>2. Choose formats</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             {Object.keys(FORMATS).map(fmt => (
               <FormatPill key={fmt} name={fmt} active={selectedFormats.includes(fmt)} onClick={() => toggleFormat(fmt)} />
             ))}
           </div>
-          <button onClick={() => setSelectedFormats(Object.keys(FORMATS))}
-            style={{ marginTop: 12, fontSize: 12, color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
-            Select all
-          </button>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button onClick={() => setSelectedFormats(Object.keys(FORMATS))}
+              style={{ fontSize: 12, color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+              Select all
+            </button>
+            <button onClick={() => setSelectedFormats([])}
+              style={{ fontSize: 12, color: 'var(--text3)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+              Clear all
+            </button>
+          </div>
         </div>
 
-        {/* ── Skeleton loading ── */}
+        {/* Skeleton loading */}
         {generating && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {Array.from({ length: 6 }).map((_, i) => (
@@ -337,16 +429,22 @@ export default function YTTitleGen() {
           </div>
         )}
 
-        {/* ── Legend ── */}
+        {/* Legend */}
         {generated.length > 0 && (
-          <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text2)', paddingLeft: 2 }}>
-            <span>🟢 Under 50 — ideal</span>
-            <span>🟡 50–60 — OK</span>
-            <span>🔴 60+ — may truncate</span>
+          <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--text2)', paddingLeft: 2, flexWrap: 'wrap' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} /> Under 50 — ideal
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} /> 50–60 — OK
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f87171', display: 'inline-block' }} /> 60+ — may truncate
+            </span>
           </div>
         )}
 
-        {/* ── Results ── */}
+        {/* Results */}
         {generated.length > 0 && (
           <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
@@ -355,8 +453,12 @@ export default function YTTitleGen() {
                 <span style={{ marginLeft: 8, fontSize: 12, color: 'var(--text3)', fontWeight: 400 }}>for &quot;{topic}&quot;</span>
               </h2>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={exportTxt} style={smallBtn}>💾 Export .txt</button>
-                <button onClick={copyAll} style={smallBtn}>{copied === 'all' ? '✅ Copied all!' : '📋 Copy all'}</button>
+                <button onClick={exportTxt} style={{ ...smallBtn, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <SaveIcon /> Export .txt
+                </button>
+                <button onClick={copyAll} style={{ ...smallBtn, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  {copied === 'all' ? <><CheckIcon /> Copied!</> : <><CopyIcon /> Copy all</>}
+                </button>
               </div>
             </div>
 
@@ -379,12 +481,12 @@ export default function YTTitleGen() {
                     <CharBadge len={g.title.length} />
                     <button onClick={() => toggleFavorite(g.title)}
                       title={isFav ? 'Remove favorite' : 'Save favorite'}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, flexShrink: 0 }}>
-                      {isFav ? '⭐' : '☆'}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: isFav ? '#fbbf24' : 'var(--text3)', flexShrink: 0, padding: '2px 3px' }}>
+                      <StarIcon filled={isFav} />
                     </button>
                     <button onClick={() => copyTitle(g.title)}
-                      style={{ ...smallBtn, flexShrink: 0, marginTop: -1 }}>
-                      {copied === g.title ? '✅' : '📋'}
+                      style={{ ...smallBtn, flexShrink: 0, marginTop: -1, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      {copied === g.title ? <CheckIcon /> : <CopyIcon />}
                     </button>
                   </div>
                 )
@@ -394,17 +496,22 @@ export default function YTTitleGen() {
             <button onClick={generate} style={{
               marginTop: 16, fontSize: 13, color: '#ef4444', background: 'none', border: 'none',
               cursor: 'pointer', fontWeight: 600, padding: '6px 0',
-            }}>🔀 Regenerate (reshuffle)</button>
+              display: 'flex', alignItems: 'center', gap: 7,
+            }}>
+              <ShuffleIcon /> Regenerate (reshuffle)
+            </button>
           </div>
         )}
 
-        {/* ── Tips ── */}
+        {/* Tips */}
         <div className="animate-fade-up" style={{
           background: 'linear-gradient(135deg, #1a0a0a 0%, #1a1010 100%)',
           border: '1px solid rgba(239,68,68,0.2)',
           borderRadius: 14, padding: 24,
         }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, color: '#ef4444', marginBottom: 16 }}>🔑 What Makes a Title Go Viral</h3>
+          <h3 style={{ fontSize: 15, fontWeight: 800, color: '#ef4444', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <KeyIcon /> What Makes a Title Go Viral
+          </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
             {TIPS.map(([title, desc]) => (
               <div key={title} style={{
