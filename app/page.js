@@ -179,6 +179,47 @@ function FormatPill({ name, active, onClick }) {
   )
 }
 
+// Virality scorer — more triggers = higher score
+const POWER_WORDS = ['secret','mistake','warning','finally','truth','shocking','never','always','proven','revealed','exposed','hack','trick','banned','hidden']
+const EMOTIONAL_WORDS = ['stop','kill','dead','lie','wrong','fail','free','fastest','best','worst','every','real','honest']
+
+function getViralityScore(title) {
+  const lower = title.toLowerCase()
+  let score = 0
+  POWER_WORDS.forEach(w => { if (lower.includes(w)) score += 2 })
+  EMOTIONAL_WORDS.forEach(w => { if (lower.includes(w)) score += 1 })
+  // Optimal length bonus
+  const len = title.length
+  if (len >= 30 && len <= 55) score += 3
+  else if (len >= 20 && len < 30) score += 1
+  // Number bonus
+  if (/\d/.test(title)) score += 2
+  // Question mark bonus
+  if (title.includes('?')) score += 1
+  return Math.min(10, score)
+}
+
+function ViralityBadge({ score }) {
+  const color = score >= 7 ? '#4ade80' : score >= 4 ? '#fbbf24' : '#f87171'
+  const bg = score >= 7 ? 'rgba(74,222,128,0.1)' : score >= 4 ? 'rgba(251,191,36,0.1)' : 'rgba(248,113,113,0.1)'
+  const label = score >= 7 ? 'Hot' : score >= 4 ? 'Good' : 'Weak'
+  return (
+    <span title={`Virality score: ${score}/10`} style={{
+      fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, flexShrink: 0,
+      color, background: bg, border: `1px solid ${color}22`, marginTop: 1, whiteSpace: 'nowrap',
+    }}>{score}/10 {label}</span>
+  )
+}
+
+const MAX_HISTORY = 5
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('yt_topic_history') || '[]') } catch { return [] }
+}
+function saveHistory(topics) {
+  try { localStorage.setItem('yt_topic_history', JSON.stringify(topics)) } catch {}
+}
+
 export default function YTTitleGen() {
   const [topic, setTopic] = useState('')
   const [alternative, setAlternative] = useState('')
@@ -191,6 +232,10 @@ export default function YTTitleGen() {
   const [copied, setCopied] = useState(null)
   const [favorites, setFavorites] = useState([])
   const [showFavs, setShowFavs] = useState(false)
+  const [recentTopics, setRecentTopics] = useState([])
+
+  // Load history on mount
+  typeof window !== 'undefined' && !recentTopics.length && setTimeout(() => setRecentTopics(loadHistory()), 0)
 
   const fill = (t) => t
     .replace(/{topic}/g, topic || '[YOUR TOPIC]')
@@ -203,6 +248,11 @@ export default function YTTitleGen() {
     if (!topic.trim()) return
     setGenerating(true)
     setGenerated([])
+    // Save to recent history
+    const trimmed = topic.trim()
+    const hist = [trimmed, ...loadHistory().filter(t => t !== trimmed)].slice(0, MAX_HISTORY)
+    saveHistory(hist)
+    setRecentTopics(hist)
     setTimeout(() => {
       const results = []
       for (const fmt of selectedFormats) {
@@ -379,6 +429,31 @@ export default function YTTitleGen() {
             </div>
           </div>
 
+          {/* Recent topics */}
+          {recentTopics.length > 0 && (
+            <div>
+              <p style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>Recent</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {recentTopics.map(t => (
+                  <button key={t} onClick={() => setTopic(t)} style={{
+                    fontSize: 12, background: topic === t ? 'rgba(239,68,68,0.1)' : 'var(--bg3)',
+                    border: `1px solid ${topic === t ? 'rgba(239,68,68,0.4)' : 'var(--border2)'}`,
+                    color: topic === t ? '#ef4444' : 'var(--text2)', borderRadius: 20, padding: '4px 12px',
+                    cursor: 'pointer', transition: 'all 0.15s', minHeight: 28,
+                    display: 'flex', alignItems: 'center', gap: 4,
+                  }}>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    {t}
+                  </button>
+                ))}
+                <button onClick={() => { saveHistory([]); setRecentTopics([]) }} style={{
+                  fontSize: 11, background: 'none', border: 'none', color: 'var(--text3)',
+                  cursor: 'pointer', textDecoration: 'underline', padding: '4px 6px',
+                }}>clear</button>
+              </div>
+            </div>
+          )}
+
           {/* Advanced */}
           <details>
             <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--text2)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -478,6 +553,7 @@ export default function YTTitleGen() {
                       marginTop: 1, background: c.bg, color: c.text, border: `1px solid ${c.border}`,
                     }}>{g.format}</span>
                     <span style={{ flex: 1, fontSize: 13, color: 'var(--text)', lineHeight: 1.5 }}>{g.title}</span>
+                    <ViralityBadge score={getViralityScore(g.title)} />
                     <CharBadge len={g.title.length} />
                     <button onClick={() => toggleFavorite(g.title)}
                       title={isFav ? 'Remove favorite' : 'Save favorite'}
