@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 const FORMATS = {
   'Curiosity Gap': [
@@ -60,7 +60,7 @@ const FORMATS = {
   ],
 }
 
-const NICHES = ['AI Tools', 'Make Money Online', 'Fitness', 'Personal Finance', 'Productivity', 'Crypto', 'Real Estate', 'Social Media Growth', 'Dropshipping', 'Investing', 'Mental Health', 'Side Hustles']
+const NICHES = ['AI Tools', 'Make Money Online', 'Fitness', 'Personal Finance', 'Productivity', 'Crypto', 'Real Estate', 'Social Media Growth', 'Dropshipping', 'Investing', 'Mental Health', 'Side Hustles', 'Amazon FBA', 'YouTube Shorts', 'Trading', 'Tech Reviews', 'Coding', 'Freelancing', 'Weight Loss', 'Mindset']
 
 const FORMAT_COLORS = {
   'Curiosity Gap':          { bg: 'rgba(168,85,247,0.12)', text: '#c084fc', border: 'rgba(168,85,247,0.3)' },
@@ -155,6 +155,14 @@ function KeyIcon() {
   )
 }
 
+function FilterIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+    </svg>
+  )
+}
+
 function CharBadge({ len }) {
   const color = len > 60 ? '#f87171' : len > 50 ? '#fbbf24' : '#4ade80'
   const bg = len > 60 ? 'rgba(239,68,68,0.12)' : len > 50 ? 'rgba(251,191,36,0.12)' : 'rgba(34,197,94,0.12)'
@@ -163,6 +171,19 @@ function CharBadge({ len }) {
       fontSize: 11, fontFamily: 'monospace', padding: '2px 6px', borderRadius: 4,
       color, background: bg, flexShrink: 0, marginTop: 1,
     }}>{len}</span>
+  )
+}
+
+function CharBar({ len }) {
+  const pct = Math.min(100, Math.round((len / 70) * 100))
+  const color = len > 60 ? '#f87171' : len > 50 ? '#fbbf24' : '#4ade80'
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ flex: 1, height: 4, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
+        <div style={{ width: `${pct}%`, height: '100%', background: color, borderRadius: 4, transition: 'width 0.15s, background 0.15s' }} />
+      </div>
+      <span style={{ fontSize: 11, fontFamily: 'monospace', color, minWidth: 28 }}>{len}/70</span>
+    </div>
   )
 }
 
@@ -179,7 +200,6 @@ function FormatPill({ name, active, onClick }) {
   )
 }
 
-// Virality scorer — more triggers = higher score
 const POWER_WORDS = ['secret','mistake','warning','finally','truth','shocking','never','always','proven','revealed','exposed','hack','trick','banned','hidden']
 const EMOTIONAL_WORDS = ['stop','kill','dead','lie','wrong','fail','free','fastest','best','worst','every','real','honest']
 
@@ -188,13 +208,10 @@ function getViralityScore(title) {
   let score = 0
   POWER_WORDS.forEach(w => { if (lower.includes(w)) score += 2 })
   EMOTIONAL_WORDS.forEach(w => { if (lower.includes(w)) score += 1 })
-  // Optimal length bonus
   const len = title.length
   if (len >= 30 && len <= 55) score += 3
   else if (len >= 20 && len < 30) score += 1
-  // Number bonus
   if (/\d/.test(title)) score += 2
-  // Question mark bonus
   if (title.includes('?')) score += 1
   return Math.min(10, score)
 }
@@ -233,9 +250,13 @@ export default function YTTitleGen() {
   const [favorites, setFavorites] = useState([])
   const [showFavs, setShowFavs] = useState(false)
   const [recentTopics, setRecentTopics] = useState([])
+  const [showTopPicksOnly, setShowTopPicksOnly] = useState(false)
+  const resultsRef = useRef(null)
 
-  // Load history on mount
-  typeof window !== 'undefined' && !recentTopics.length && setTimeout(() => setRecentTopics(loadHistory()), 0)
+  // Fixed hydration: load history in useEffect, not during render
+  useEffect(() => {
+    setRecentTopics(loadHistory())
+  }, [])
 
   const fill = (t) => t
     .replace(/{topic}/g, topic || '[YOUR TOPIC]')
@@ -248,7 +269,7 @@ export default function YTTitleGen() {
     if (!topic.trim()) return
     setGenerating(true)
     setGenerated([])
-    // Save to recent history
+    setShowTopPicksOnly(false)
     const trimmed = topic.trim()
     const hist = [trimmed, ...loadHistory().filter(t => t !== trimmed)].slice(0, MAX_HISTORY)
     saveHistory(hist)
@@ -263,6 +284,10 @@ export default function YTTitleGen() {
       results.sort(() => Math.random() - 0.5)
       setGenerated(results)
       setGenerating(false)
+      // Auto-scroll to results
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 100)
     }, 400)
   }
 
@@ -279,15 +304,17 @@ export default function YTTitleGen() {
   }
 
   const copyAll = () => {
-    navigator.clipboard.writeText(generated.map(g => g.title).join('\n'))
+    const list = showTopPicksOnly ? topPicks : generated
+    navigator.clipboard.writeText(list.map(g => g.title).join('\n'))
     setCopied('all')
     setTimeout(() => setCopied(null), 2000)
   }
 
   const exportTxt = () => {
+    const list = showTopPicksOnly ? topPicks : generated
     const lines = [`YouTube Titles: ${topic}`, `Generated: ${new Date().toLocaleDateString()}`, '']
     const byFormat = {}
-    generated.forEach(g => {
+    list.forEach(g => {
       if (!byFormat[g.format]) byFormat[g.format] = []
       byFormat[g.format].push(g.title)
     })
@@ -310,6 +337,8 @@ export default function YTTitleGen() {
   }
 
   const showVersus = selectedFormats.includes('Versus / Comparison')
+  const topPicks = generated.filter(g => getViralityScore(g.title) >= 7)
+  const displayList = showTopPicksOnly ? topPicks : generated
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
@@ -411,18 +440,25 @@ export default function YTTitleGen() {
             </button>
           </div>
 
+          {/* Live char bar */}
+          {topic.length > 0 && (
+            <div>
+              <p style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: 0.5 }}>Topic length</p>
+              <CharBar len={topic.length} />
+            </div>
+          )}
+
           {/* Quick picks */}
           <div>
             <p style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>Quick picks</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {NICHES.map(n => (
                 <button key={n} onClick={() => setTopic(n)} style={{
-                  fontSize: 12, background: 'var(--bg3)', border: '1px solid var(--border2)',
-                  color: 'var(--text2)', borderRadius: 20, padding: '5px 13px',
+                  fontSize: 12, background: topic === n ? 'rgba(239,68,68,0.1)' : 'var(--bg3)',
+                  border: `1px solid ${topic === n ? 'rgba(239,68,68,0.4)' : 'var(--border2)'}`,
+                  color: topic === n ? '#ef4444' : 'var(--text2)', borderRadius: 20, padding: '5px 13px',
                   cursor: 'pointer', transition: 'all 0.15s', minHeight: 32,
-                }}
-                  onMouseEnter={e => { e.target.style.background = 'rgba(239,68,68,0.1)'; e.target.style.color = '#ef4444'; e.target.style.borderColor = 'rgba(239,68,68,0.4)' }}
-                  onMouseLeave={e => { e.target.style.background = 'var(--bg3)'; e.target.style.color = 'var(--text2)'; e.target.style.borderColor = 'var(--border2)' }}>
+                }}>
                   {n}
                 </button>
               ))}
@@ -521,13 +557,31 @@ export default function YTTitleGen() {
 
         {/* Results */}
         {generated.length > 0 && (
-          <div className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24 }}>
+          <div ref={resultsRef} className="animate-fade-up" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
-              <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
-                {generated.length} Title Ideas
-                <span style={{ marginLeft: 8, fontSize: 12, color: 'var(--text3)', fontWeight: 400 }}>for &quot;{topic}&quot;</span>
-              </h2>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
+                  {displayList.length} Title Ideas
+                  <span style={{ marginLeft: 8, fontSize: 12, color: 'var(--text3)', fontWeight: 400 }}>for &quot;{topic}&quot;</span>
+                </h2>
+                {topPicks.length > 0 && (
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(74,222,128,0.12)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.3)', whiteSpace: 'nowrap' }}>
+                    {topPicks.length} Hot titles
+                  </span>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {topPicks.length > 0 && (
+                  <button onClick={() => setShowTopPicksOnly(!showTopPicksOnly)} style={{
+                    ...smallBtn,
+                    background: showTopPicksOnly ? 'rgba(74,222,128,0.12)' : 'var(--bg3)',
+                    color: showTopPicksOnly ? '#4ade80' : 'var(--text2)',
+                    border: `1px solid ${showTopPicksOnly ? 'rgba(74,222,128,0.3)' : 'var(--border2)'}`,
+                    display: 'flex', alignItems: 'center', gap: 5,
+                  }}>
+                    <FilterIcon /> {showTopPicksOnly ? 'Show All' : 'Top Picks'}
+                  </button>
+                )}
                 <button onClick={exportTxt} style={{ ...smallBtn, display: 'flex', alignItems: 'center', gap: 5 }}>
                   <SaveIcon /> Export .txt
                 </button>
@@ -538,13 +592,16 @@ export default function YTTitleGen() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} className="stagger">
-              {generated.map((g, i) => {
+              {displayList.map((g, i) => {
                 const c = FORMAT_COLORS[g.format]
                 const isFav = favorites.includes(g.title)
+                const isShortsReady = g.format === 'Shorts Hook' || g.title.length <= 50
+                const score = getViralityScore(g.title)
                 return (
                   <div key={i} className="animate-fade-up" style={{
                     display: 'flex', alignItems: 'flex-start', gap: 10,
                     padding: '10px 12px', borderRadius: 10, transition: 'background 0.15s', cursor: 'default',
+                    borderLeft: score >= 7 ? '2px solid rgba(74,222,128,0.3)' : '2px solid transparent',
                   }}
                     onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
@@ -553,7 +610,8 @@ export default function YTTitleGen() {
                       marginTop: 1, background: c.bg, color: c.text, border: `1px solid ${c.border}`,
                     }}>{g.format}</span>
                     <span style={{ flex: 1, fontSize: 13, color: 'var(--text)', lineHeight: 1.5 }}>{g.title}</span>
-                    <ViralityBadge score={getViralityScore(g.title)} />
+                    {isShortsReady && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4, background: 'rgba(236,72,153,0.1)', color: '#f472b6', border: '1px solid rgba(236,72,153,0.25)', flexShrink: 0, marginTop: 2, whiteSpace: 'nowrap' }}>Shorts</span>}
+                    <ViralityBadge score={score} />
                     <CharBadge len={g.title.length} />
                     <button onClick={() => toggleFavorite(g.title)}
                       title={isFav ? 'Remove favorite' : 'Save favorite'}
